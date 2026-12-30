@@ -1,0 +1,46 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تزلّج الجبل اللغوي</title><meta name="claude:search" content="لعبة تزلج على الثلج ثلاثية الأبعاد في المتصفح، تجربة أولى لفيزياء التزلج على منحدر رمادي. Snowboarding physics prototype.">
+<link href="https://fonts.googleapis.com/css2?family=Mirza:wght@700&family=Aref+Ruqaa:wght@700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<style>body{margin:0;overflow:hidden;background:#9fb4c8;color:#fff;font:700 1.1rem Tahoma,sans-serif;text-shadow:0 1px 3px #000}canvas{display:block}
+#hud{position:fixed;bottom:5rem;left:1rem;direction:ltr}#dev{position:fixed;top:.5rem;left:.5rem}
+#menu{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#123a}button{font:inherit;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#ffc43d;touch-action:none;user-select:none}
+#quiz{position:fixed;inset:auto 0 0;margin:auto;top:0;height:fit-content;max-height:92vh;overflow:auto;width:min(34rem,92vw);box-sizing:border-box;background:#fff;color:#14345c;text-shadow:none;border-radius:20px;padding:1rem}#quiz h2{margin:0;font-size:1.3rem}.q{font-size:1.25rem}.opt{display:block;width:100%;margin:.4rem 0;background:#e6f4ff;color:#14345c;border:2px solid #14345c}.opt.ok{background:#c9f0d4}.opt.no{background:#ffd5da}#quiz[hidden],#menu[hidden]{display:none}#pad{position:fixed;bottom:max(1rem,env(safe-area-inset-bottom));inset-inline:.5rem;display:flex;justify-content:space-between;direction:ltr}@media(pointer:fine){#pad{display:none}}#quiz{border:4px solid var(--c);padding-top:0}#quiz h2{background:var(--c);color:#fff;margin:0 -1rem .5rem;padding:.7rem;text-align:center}
+#quiz .n{color:#666;font-size:.9rem;text-align:center}#quiz .q{font-family:'Mirza',serif;font-size:1.7rem;color:var(--c);text-align:center;margin:.5rem 0}
+#keys{position:fixed;top:.5rem;right:.5rem;font-size:.8rem;line-height:1.7;background:#0b2445cc;padding:.4rem .7rem;border-radius:10px;pointer-events:none}
+#tools{position:fixed;top:.5rem;left:.5rem;display:flex;gap:.4rem}@media(pointer:coarse){#keys{display:none}}#tip{position:fixed;bottom:8.5rem;inset-inline:0;margin:auto;width:fit-content;max-width:88vw;background:#fff;color:#14345c;text-shadow:none;border:3px solid #ffc43d;border-radius:14px;padding:.5rem 1rem;font:700 1.55rem 'Mirza',Tahoma,serif;text-align:center}#tip[hidden]{display:none}#menu{z-index:2;overflow:auto;align-content:safe center}.look{line-height:2.6}#name{font:inherit;text-align:center;border-radius:8px;border:2px solid #ffc43d;padding:.3rem}input[type=color]{width:2.6rem;height:2rem;vertical-align:middle;border:0;background:none}
+#camera{position:fixed;z-index:3;left:.5rem;top:4rem;width:12rem;background:#0b2445dd;border-radius:12px;padding:.4rem;text-align:center;font-size:.8rem}#camera[hidden]{display:none}#video{display:none}#view{width:100%}#status{font-size:1rem}#camera small{display:block}
+#quiz h2{font-family:'Mirza',serif;font-size:1.9rem;color:#ffe066;text-shadow:0 2px 4px #000}#quiz .n{font-size:1.45rem;font-weight:700;color:#14345c}#menu:not([hidden]){display:flex;justify-content:flex-start;align-items:center;padding:0 4vw;background:none;text-shadow:none}
+.card{width:min(23rem,100%);max-height:94vh;overflow:auto;box-sizing:border-box;padding:1.1rem 1.3rem;border-radius:26px;background:linear-gradient(160deg,#0b2445f2,#1c4f85f2);border:2px solid #ffc43d;box-shadow:0 18px 50px #0007;text-align:center}
+.card h1{margin:0;font:700 2.3rem 'Mirza',serif;color:#ffe066}.sub{margin:.1rem 0 .7rem;font-size:.95rem}.card h3{margin:.7rem 0 .2rem;color:#9fd3ff;font-size:1rem}
+#name,#pass{font:inherit;box-sizing:border-box;width:100%;text-align:center;padding:.5rem;border-radius:12px;border:2px solid #9fd3ff;background:#fff;color:#14345c}
+.row{display:flex;justify-content:space-between;align-items:center;margin:.35rem 0;padding:.3rem .6rem;border-radius:12px;background:#ffffff14;font-size:.9rem}.sw{display:flex;gap:.35rem}
+.sw button{width:1.7rem;height:1.7rem;padding:0;border-radius:50%;border:2px solid #fff6;cursor:pointer}.sw button.on{border:3px solid #fff;box-shadow:0 0 0 3px #ffc43d}
+#go{width:100%;margin-top:.7rem;font-size:1.3rem;border-radius:14px;cursor:pointer}.ghost{width:100%;margin-top:.5rem;background:transparent;color:#fff;border:2px solid #9fd3ff;border-radius:14px;cursor:pointer}
+#lock:not([hidden]){display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}#lock #pass{flex:1;width:auto}#err{width:100%;color:#ffa8a8}
+body.menu #hud,body.menu #keys,body.menu #tools,body.menu #pad,body.menu #tip{display:none}
+@media(orientation:portrait){#menu:not([hidden]){justify-content:center;align-items:flex-end;padding:0 3vw 1vh}.card{max-height:66vh}}#quiz h2,#quiz .q,.card h1{font-weight:700}
+details{margin-top:.5rem;font-size:.85rem}details input{font:inherit;box-sizing:border-box;width:100%;margin:.25rem 0;border-radius:8px;padding:.3rem}
+#read{position:fixed;bottom:4rem;inset-inline:0;margin:auto;width:min(36rem,92vw);box-sizing:border-box;background:#fff;color:#14345c;text-shadow:none;border:5px solid #ffc43d;border-radius:20px;padding:.8rem;text-align:center}#read[hidden]{display:none}#read p{font:700 2.1rem 'Mirza',Tahoma,serif;margin:.3rem}
+#quiz.wide{width:min(60rem,96vw)}#certimg{width:100%}
+@media print{@page{size:landscape;margin:0}body>*:not(#quiz){display:none!important}#quiz{position:static;border:0;padding:0;width:100%;max-height:none}#quiz>*:not(#certimg){display:none!important}}#types{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center}#types button{font-size:.9rem;padding:.3rem .6rem;background:#ffffff1f;color:#fff;border:2px solid transparent;border-radius:12px;cursor:pointer}#types button.on{background:#ffc43d;color:#14345c;border-color:#fff}
+.row{flex-direction:column;gap:.3rem}.sw{flex-wrap:wrap;justify-content:center}.sw button{width:1.5rem;height:1.5rem}#quiz h2,#quiz .q{font-family:'Aref Ruqaa',serif;font-weight:700}
+#quiz .btns{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;max-width:24rem;margin:.6rem auto}#quiz .btns button{width:100%;margin:0;font-size:.9rem;padding:.35rem .5rem}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body class="menu">
+<div id="tools"><button id="mute">🔊</button><button id="cam">🎥 خلفية</button></div><div id="keys">← → أو A/D: يسار ويمين<br>↑ أو W: زيادة السرعة والانحناء<br>↓ أو S: فرملة ووقوف<br>المسافة: قفز · J K L: مسكات اللوح<br>C الكاميرا · R إعادة · Esc إيقاف</div><div id="note" style="position:fixed;top:18%;inset-inline:0;text-align:center;font-size:2rem;pointer-events:none"></div><div id="hud"></div><div id="tip" hidden></div><div id="read" hidden><p></p><small>اقرأ ثم اضغط أي سهم أو زر للمتابعة</small><br><button id="cont">تابع التزلج ▶</button></div><div id="quiz" hidden></div><div id="dev"></div>
+<div id="menu"><div class="card">
+<h1>تزلّج الجبل اللغوي</h1><p class="sub">⛷️ ثماني محطات في رحلة نجم اللغة العربية</p>
+<input data-look id="name" placeholder="✍️ اكتب اسمك هنا" maxlength="20" autocomplete="off">
+<h3>صمّم شخصية المتزلج</h3>
+<input type="hidden" data-look id="type" value="man"><div id="types"></div>
+<div class="row"><span>السترة</span><input type="hidden" data-look id="jacket" value="#b08d1f"><div class="sw" data-for="jacket" data-colors="#b08d1f,#e03131,#d6336c,#ae3ec9,#7048e8,#1971c2,#0c8599,#2b8a3e,#f59f00,#e8590c,#8d5524,#f8f9fa,#212529"></div></div>
+<div class="row"><span>البنطال</span><input type="hidden" data-look id="pants" value="#33363c"><div class="sw" data-for="pants" data-colors="#33363c,#e03131,#d6336c,#ae3ec9,#7048e8,#1971c2,#0c8599,#2b8a3e,#f59f00,#e8590c,#8d5524,#f8f9fa,#212529"></div></div>
+<div class="row"><span>القبعة</span><input type="hidden" data-look id="helmet" value="#17181b"><div class="sw" data-for="helmet" data-colors="#17181b,#e03131,#d6336c,#ae3ec9,#7048e8,#1971c2,#0c8599,#2b8a3e,#f59f00,#e8590c,#8d5524,#f8f9fa,#212529"></div></div>
+<div class="row"><span>لوح التزلج</span><input type="hidden" data-look id="board" value="#d93a52"><div class="sw" data-for="board" data-colors="#d93a52,#e03131,#d6336c,#ae3ec9,#7048e8,#1971c2,#0c8599,#2b8a3e,#f59f00,#e8590c,#8d5524,#f8f9fa,#212529"></div></div>
+<details><summary>بيانات الشهادة (للمعلم)</summary><input data-look id="teacher" placeholder="اسم المعلم" value="غزي بن مساعد الغزي" maxlength="30"></details>
+<button id="go">ابدأ الرحلة ▶</button>
+<button id="usecam" class="ghost">🔒 العب بحركة جسمك</button>
+<div id="lock" hidden><input id="pass" type="password" placeholder="الرقم السري" autocomplete="off"><button id="unlock">فتح</button><div id="err" role="status"></div></div>
+</div></div>
+<div id="camera" hidden><video id="video" muted playsinline></video><canvas id="view" width="64" height="48"></canvas><div id="status"></div><button id="again">معايرة من جديد</button><small>مِل برأسك يمينًا ويسارًا · انخفض للسرعة · ارتفع للقفز · ارفع يديك للفرملة</small></div>
+<div id="pad"><span><button data-k="KeyA">◀</button> <button data-k="KeyD">▶</button></span><span><button data-k="KeyS">فرملة</button> <button data-k="KeyW">انحناء</button> <button data-k="Space">قفز</button></span></div>
+<script type="module" src="./main.js"></script></body></html>
