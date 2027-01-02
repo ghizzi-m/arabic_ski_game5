@@ -12,6 +12,6 @@ export function drawCert(game){
  rows.forEach((r,i)=>{const y=540+i*52,edge=i===0;g.fillStyle=edge?'#14345c':i===9?'#f6e3ae':i%2?'#eef4fb':'#fff';g.fillRect(200,y,1200,52);
   g.strokeStyle='#c99a2e';g.lineWidth=2;for(const[x,w]of[[800,600],[500,300],[200,300]]){g.strokeRect(x,y,w,52)}
   [1100,650,350].forEach((x,k)=>{g.fillStyle=edge?'#fff':'#14345c';g.font='700 28px "Amiri",Tahoma';g.fillText(r[k],x,y+27)})});
- text(`معلم المادة: ${game.teacher||'غزي بن مساعد الغزي'}`,1200,1085,38);
+ text(`معلم المادة: ${game.teacher||'................'}`,1200,1085,38);
  text(`التاريخ: ${new Date().toLocaleDateString('ar-EG')}`,400,1110,32);
  return c}
