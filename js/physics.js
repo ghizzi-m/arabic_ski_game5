@@ -54,8 +54,8 @@ export function createPhysics(S,bus,ter){
    if(!S.air){if(h<y-T.g*dt*dt-.001){S.air=true;S.airT=0;p.y=y;bus.emit('takeoff')}else{p.y=h;v.y=-(n.x*v.x+n.z*v.z)/n.y}}
    else if(y<=h){p.y=h;const hit=-(v.x*n.x+v.y*n.y+v.z*n.z);
     if(hit>0){v.x+=n.x*hit;v.y+=n.y*hit;v.z+=n.z*hit}
-    const off=Math.abs(wrap(S.dir-Math.atan2(v.x,-v.z),Math.PI)),tumble=S.airT>.15&&(off>T.badYaw||Math.abs(wrap(S.flip))>T.badFlip||hit>T.badHit);
-    S.air=false;bus.emit('land',{airT:S.airT,hit});S.airT=S.spin=S.flip=0;if(tumble)crash()}
+    const off=Math.abs(wrap(S.dir-Math.atan2(v.x,-v.z),Math.PI)),tumble=!S.safe&&S.airT>.15&&(off>T.badYaw||Math.abs(wrap(S.flip))>T.badFlip||hit>T.badHit);
+    if(S.safe){S.dir=Math.atan2(v.x,-v.z);S.flip=0}S.air=false;bus.emit('land',{airT:S.airT,hit});S.airT=S.spin=S.flip=0;S.safe=false;if(tumble)crash()}
    else p.y=y;
   }
   S.speed=Math.hypot(v.x,v.y,v.z)*3.6;S.alt=p.y;
