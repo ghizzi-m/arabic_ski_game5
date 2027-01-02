@@ -8,8 +8,8 @@ const gl=new THREE.WebGLRenderer({antialias:q!=='low'});gl.setPixelRatio(q==='lo
 const scene=new THREE.Scene();scene.background=new THREE.Color(0xbcdcf5);scene.fog=new THREE.Fog(0xbcdcf5,120,700);
 const cam=new THREE.PerspectiveCamera(70,1,.1,2000),sun=new THREE.DirectionalLight(0xffe2bd,2);sun.position.set(-1,.5,.4);
 scene.add(sun,new THREE.HemisphereLight(0xdcecff,0x9aa4bb,2.1));
-const size=()=>{gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
-await Promise.race([Promise.all(['Mirza','Amiri'].map(f=>document.fonts.load(`${700} 60px "${f}"`,'العلم'))),new Promise(r=>setTimeout(r,2500))]);
+const size=()=>{gl.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?86:70;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+await Promise.race([Promise.all(['Mirza','Amiri','Aref Ruqaa'].map(f=>document.fonts.load(`${700} 60px "${f}"`,'العلم'))),new Promise(r=>setTimeout(r,2500))]);
 const sky=document.createElement('canvas');sky.width=4;sky.height=256;{const c=sky.getContext('2d'),g=c.createLinearGradient(0,0,0,256);[[0,'#2f6fc4'],[.35,'#8fc3f0'],[.5,'#ffd9b0'],[1,'#cfe4f7']].forEach(s=>g.addColorStop(...s));c.fillStyle=g;c.fillRect(0,0,4,256)}
 scene.background=new THREE.CanvasTexture(sky);scene.background.colorSpace=THREE.SRGBColorSpace;scene.fog.color.set(0xd9dcec);
 const VIEWS=['خلفية','قريبة','عين المتزلج','علوية','جانبية','أمامية'];let view=0;const nextView=()=>{view=(view+1)%VIEWS.length;$('cam').textContent='🎥 '+VIEWS[view]};$('cam').onclick=e=>{nextView();e.currentTarget.blur()};
@@ -26,19 +26,27 @@ function start(){game.reset();prev={...S.pos};yaw=0;Object.values(mods).forEach(
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault();if(S.mode==='read'&&!e.repeat&&/^(Arrow|Key[WASD]$|Space)/.test(e.code))game.unread();if(e.code==='KeyC')nextView();if(e.code==='KeyR'||e.code==='Enter'&&S.mode!=='run')start();
  if(e.code==='Escape'&&(S.mode==='run'||S.mode==='pause'))S.mode=S.mode==='run'?'pause':'run'});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
-for(const b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[b.dataset.k]=true;game.unread()};b.onpointerup=b.onpointercancel=()=>touch[b.dataset.k]=false}
+for(const b of document.querySelectorAll('[data-k]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[b.dataset.k]=true;game.unread()};b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>touch[b.dataset.k]=false}
 game.logo=new Image();game.logo.src=LOGO;
 addEventListener('exitgame',()=>{game.reset();S.mode='title';prev={...S.pos};Object.values(mods).forEach(m=>m.reset());$('menu').hidden=false;document.body.classList.add('menu')});
+let sure=0;$('exit').onclick=e=>{const b=e.currentTarget;b.blur();if(sure){clearTimeout(sure);sure=0;b.textContent='🚪 خروج';dispatchEvent(new Event('exitgame'))}else{b.textContent='تأكيد الخروج؟';sure=setTimeout(()=>{sure=0;b.textContent='🚪 خروج'},3000)}};
 // player name, colours and camera
-let saved={};try{saved=JSON.parse(localStorage.getItem('rider'))||{}}catch{}
+let saved={};try{saved=JSON.parse(localStorage.getItem('rider2'))||{}}catch{}
 if(saved.type==='hijab')saved.type='girl';
 const fields=[...document.querySelectorAll('#menu [data-look]')];
-const apply=()=>{for(const f of fields)saved[f.id]=f.value;game.player=saved.name.trim();game.teacher=saved.teacher.trim();mods.rider?.colors(saved);try{localStorage.setItem('rider',JSON.stringify(saved))}catch{}draw(0,1)};
+const apply=()=>{for(const f of fields)saved[f.id]=f.value;game.player=saved.name.trim();game.teacher=saved.teacher.trim();mods.rider?.colors(saved);try{localStorage.setItem('rider2',JSON.stringify(saved))}catch{}draw(0,1)};
 for(const f of fields){if(saved[f.id]!==undefined)f.value=saved[f.id];f.oninput=apply}
 for(const[id,label]of[['man','👨 رجل'],['boy','👦 ولد'],['girl','👧 بنت'],['robot','🤖 آلي'],['astro','🧑‍🚀 رائد فضاء']]){const b=document.createElement('button');b.textContent=label;b.className=$('type').value===id?'on':'';
  b.onclick=()=>{$('type').value=id;for(const o of $('types').children)o.className=o===b?'on':'';apply()};$('types').append(b)}
-for(const box of document.querySelectorAll('.sw')){const f=$(box.dataset.for);for(const col of box.dataset.colors.split(',')){const b=document.createElement('button');b.style.background=col;b.setAttribute('aria-label',col);b.className=f.value===col?'on':'';
- b.onclick=()=>{f.value=col;for(const o of box.children)o.className=o===b?'on':'';apply()};box.append(b)}}
+// each clothing item: a checkbox, and under it a sliding colour bar
+const STOPS=['#ffffff','#e03131','#f76707','#fcc419','#40c057','#15aabf','#1c7ed6','#7048e8','#d6336c','#8d5524','#17181b'];
+const hex=v=>{const t=v/1000*(STOPS.length-1),i=Math.min(STOPS.length-2,t|0);return'#'+new THREE.Color(STOPS[i]).lerpColors(new THREE.Color(STOPS[i]),new THREE.Color(STOPS[i+1]),t-i).getHexString()};
+for(const row of document.querySelectorAll('.pick')){const f=row.querySelector('[data-look]'),on=row.querySelector('[type=checkbox]'),bar=row.querySelector('[type=range]'),dot=row.querySelector('i'),base=f.defaultValue;
+ bar.style.background=`linear-gradient(to right,${STOPS})`;
+ const show=()=>{bar.hidden=!on.checked;dot.style.background=f.value;bar.style.setProperty('--c',f.value)};
+ on.checked=f.value!==base;if(saved[f.id+'At']!==undefined)bar.value=saved[f.id+'At'];
+ on.onchange=()=>{f.value=on.checked?hex(+bar.value):base;show();apply()};
+ bar.oninput=()=>{f.value=hex(+bar.value);saved[f.id+'At']=bar.value;show();apply()};show()}
 const pose=createPose($('video'),$('view'),$('status'));
 let unlocked=false;
 const useCamera=async()=>{try{if(pose.input.on){pose.stop();$('camera').hidden=true}else{$('camera').hidden=false;await pose.start()}}catch(e){pose.stop();$('camera').hidden=true;$('usecam').textContent='الكاميرا غير متاحة هنا'}};
